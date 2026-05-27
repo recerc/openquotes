@@ -1,0 +1,36 @@
+# OpenQuotes
+
+OpenQuotes is a public quote generator for creating, saving, sharing, and exporting professional quotes.
+
+## Agent Access
+
+Remote MCP server:
+
+Set `PUBLIC_QUOTE_STORE_URL` to your deployed Worker origin. The remote MCP
+endpoint is available at:
+
+`$PUBLIC_QUOTE_STORE_URL/mcp`
+
+Use this endpoint from Claude, Codex, Cursor, or any MCP client that supports remote Streamable HTTP / JSON-RPC MCP servers.
+
+## MCP Workflow
+
+1. Connect to `$PUBLIC_QUOTE_STORE_URL/mcp`.
+2. Call `tools/list`.
+3. Call `create_quote` with quote JSON to persist a quote.
+4. Share the returned `shareUrl` with the customer, or use `pdfUrl` for the PDF version.
+5. Use `get_quote`, `update_quote`, and `get_share_links` for existing quotes.
+
+## Quote Shape
+
+Quote JSON should match the OpenQuotes app shape:
+
+- `company`
+- `customer`
+- `items`
+- `quoteNumber`
+- `issueDate`
+- `expiryDate`
+- `currencyCode`
+- `notes`
+- `appearance`

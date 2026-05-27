@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "openquotes",
+  // Keep account IDs, routes, and secrets out of source control.
+  // Wrangler reads CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN from the
+  // shell/CI environment. Add Worker secrets with `wrangler secret put NAME`.
+  // Configure custom domains/routes per Cloudflare account/environment.
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-05-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "browser": {
+    "binding": "BROWSER",
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QUOTE_STORE",
+        "class_name": "QuoteStore",
+      },
+    ],
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["QuoteStore"],
+    },
+  ],
+}

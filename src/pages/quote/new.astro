@@ -1,0 +1,8 @@
+---
+import Layout from "@/layouts/main.astro"
+import { QuoteApp } from "@/components/quote/QuoteApp"
+---
+
+<Layout>
+  <QuoteApp initialQuoteId="new" client:only="react" />
+</Layout>

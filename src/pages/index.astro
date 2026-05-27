@@ -1,0 +1,821 @@
+---
+import Layout from "@/layouts/main.astro"
+import Navbar from "@/components/landing/Navbar.astro"
+import Footer from "@/components/landing/Footer.astro"
+import { QuotePreview } from "@/components/landing/QuotePreview"
+import { PromptCard } from "@/components/landing/PromptCard"
+import { buttonVariants } from "@/components/ui/button-variants"
+import { Badge } from "@/components/ui/badge"
+import { getTranslations } from "@/i18n/utils"
+
+const t = getTranslations("en")
+const quoteStoreUrl = (
+  import.meta.env.PUBLIC_QUOTE_STORE_URL ?? "http://localhost:8787"
+).replace(/\/+$/, "")
+const agents = {
+  ...t.agents,
+  mcpEndpoint: `${quoteStoreUrl}/mcp`,
+}
+---
+
+<Layout>
+  <Navbar />
+
+  {/* ── Hero ── */}
+  <section class="relative overflow-hidden pt-20 pb-14 md:pt-28 md:pb-20">
+    {/* Background pattern */}
+    <div class="dot-pattern absolute inset-0 -z-10"></div>
+    <div
+      class="absolute inset-0 -z-10 bg-gradient-to-b from-primary/[0.03] via-transparent to-transparent"
+    >
+    </div>
+
+    <div
+      class="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-2 lg:gap-14"
+    >
+      {/* Left - Copy */}
+      <div class="max-w-xl">
+        <h1
+          class="animate-fade-in-up text-4xl font-bold tracking-tight text-foreground sm:text-5xl lg:text-[3.25rem] lg:leading-[1.15]"
+        >
+          {t.hero.title}
+          <span class="text-primary"> {t.hero.titleAccent}</span>
+        </h1>
+
+        <p
+          class="animate-fade-in-up animation-delay-200 mt-5 max-w-lg text-[17px] leading-relaxed text-muted-foreground"
+        >
+          {t.hero.subtitle}
+        </p>
+
+        <div
+          class="animate-fade-in-up animation-delay-300 mt-8 flex flex-wrap items-center gap-3"
+        >
+          <a
+            href="/quote/new"
+            class={buttonVariants({
+              size: "lg",
+              className: "h-11 px-6 text-[15px] gap-2",
+            })}
+          >
+            {t.hero.cta}
+            <svg
+              data-icon="inline-end"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+          <a
+            href="/quote/new"
+            class={buttonVariants({
+              variant: "outline",
+              size: "lg",
+              className: "h-11 px-6 text-[15px]",
+            })}
+          >
+            {t.hero.ctaSecondary}
+          </a>
+        </div>
+
+        <p
+          class="animate-fade-in-up animation-delay-400 mt-6 flex items-center gap-2 text-sm text-muted-foreground"
+        >
+          <span class="flex -space-x-1.5">
+            {
+              ["bg-primary/70", "bg-chart-2", "bg-chart-3", "bg-chart-4"].map(
+                (color) => (
+                  <span
+                    class={`inline-block size-6 rounded-full border-2 border-white ${color}`}
+                  />
+                )
+              )
+            }
+          </span>
+          {t.hero.trust}
+        </p>
+      </div>
+
+      {/* Right - Quote Preview */}
+      <div class="animate-fade-in animation-delay-300 hidden lg:block">
+        <QuotePreview client:idle />
+      </div>
+    </div>
+  </section>
+
+  {/* ── Stats Bar ── */}
+  <section class="border-y border-border/50 bg-muted/30">
+    <div
+      class="mx-auto grid max-w-4xl grid-cols-2 gap-6 px-6 py-10 sm:grid-cols-4"
+    >
+      {
+        [
+          { value: "12k+", label: t.stats.quotes },
+          { value: "3", label: t.stats.templates },
+          { value: "50+", label: t.stats.currencies },
+          { value: "10+", label: t.stats.languages },
+        ].map((stat) => (
+          <div class="text-center">
+            <p class="text-2xl font-bold text-foreground">{stat.value}</p>
+            <p class="mt-1 text-sm text-muted-foreground">{stat.label}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  {/* ── Agents / Prompt ── */}
+  <section id="agents" class="relative overflow-hidden py-20 md:py-28">
+    <div
+      class="absolute inset-0 -z-10 bg-gradient-to-b from-primary/[0.04] via-transparent to-transparent"
+    >
+    </div>
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+        {/* Copy */}
+        <div class="max-w-xl">
+          <Badge variant="muted" className="mb-4">
+            {agents.badge}
+          </Badge>
+          <h2
+            class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+          >
+            {agents.title}
+          </h2>
+          <p class="mt-4 text-[17px] leading-relaxed text-muted-foreground">
+            {agents.subtitle}
+          </p>
+
+          <div class="mt-6 flex flex-wrap gap-2">
+            {
+              agents.capabilities.map((cap) => (
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-white px-3 py-1 text-[13px] font-medium text-foreground">
+                  <span class="size-1.5 rounded-full bg-primary" />
+                  {cap}
+                </span>
+              ))
+            }
+          </div>
+
+          <div
+            class="mt-6 max-w-lg rounded-lg border border-border/70 bg-white px-4 py-3 shadow-[0_1px_16px_rgba(0,0,0,0.04)]"
+          >
+            <p
+              class="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase"
+            >
+              {agents.mcpEndpointLabel}
+            </p>
+            <code
+              class="mt-1 block overflow-x-auto font-mono text-[13px] whitespace-nowrap text-foreground"
+            >
+              {agents.mcpEndpoint}
+            </code>
+          </div>
+        </div>
+
+        {/* Prompt card */}
+        <PromptCard t={agents} client:load />
+      </div>
+    </div>
+  </section>
+
+  {/* ── Templates ── */}
+  <section id="templates" class="py-20 md:py-28">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="mx-auto mb-14 max-w-2xl text-center">
+        <Badge variant="muted" className="mb-4">
+          {t.templates.badge}
+        </Badge>
+        <h2
+          class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+        >
+          {t.templates.title}
+        </h2>
+        <p class="mt-4 text-[17px] leading-relaxed text-muted-foreground">
+          {t.templates.subtitle}
+        </p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        {/* Clean Professional */}
+        <div
+          class="group relative rounded-xl border border-border/80 bg-white p-1.5 transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
+        >
+          <div class="rounded-lg bg-muted/40 p-5">
+            {/* Mini quote mockup - Clean style */}
+            <div
+              class="aspect-[3/4] rounded-md border border-border/60 bg-white p-4 shadow-sm"
+            >
+              <div class="mb-3 flex items-center justify-between">
+                <div class="h-2 w-12 rounded-full bg-primary/20"></div>
+                <div class="h-2 w-8 rounded-full bg-muted"></div>
+              </div>
+              <div class="mb-3 h-px bg-border/60"></div>
+              <div class="space-y-2">
+                <div class="flex justify-between">
+                  <div class="h-1.5 w-20 rounded-full bg-foreground/10"></div>
+                  <div class="h-1.5 w-10 rounded-full bg-foreground/10"></div>
+                </div>
+                <div class="flex justify-between">
+                  <div class="h-1.5 w-24 rounded-full bg-foreground/10"></div>
+                  <div class="h-1.5 w-10 rounded-full bg-foreground/10"></div>
+                </div>
+                <div class="flex justify-between">
+                  <div class="h-1.5 w-16 rounded-full bg-foreground/10"></div>
+                  <div class="h-1.5 w-10 rounded-full bg-foreground/10"></div>
+                </div>
+              </div>
+              <div class="my-3 h-px bg-border/60"></div>
+              <div class="flex justify-between">
+                <div class="h-2 w-12 rounded-full bg-foreground/15"></div>
+                <div class="h-2 w-14 rounded-full bg-primary/30"></div>
+              </div>
+            </div>
+          </div>
+          <div class="px-3 py-3">
+            <h3 class="text-[15px] font-semibold text-foreground">
+              {t.templates.clean.name}
+            </h3>
+            <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {t.templates.clean.description}
+            </p>
+          </div>
+        </div>
+
+        {/* Visual Product */}
+        <div
+          class="group relative rounded-xl border border-border/80 bg-white p-1.5 transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
+        >
+          <div class="rounded-lg bg-muted/40 p-5">
+            <div
+              class="aspect-[3/4] rounded-md border border-border/60 bg-white p-4 shadow-sm"
+            >
+              <div class="mb-3 flex items-center justify-between">
+                <div class="h-2 w-12 rounded-full bg-primary/20"></div>
+                <div class="h-2 w-8 rounded-full bg-muted"></div>
+              </div>
+              <div class="mb-3 h-px bg-border/60"></div>
+              {/* Image placeholders for visual template */}
+              <div class="mb-3 grid grid-cols-2 gap-1.5">
+                <div
+                  class="flex aspect-square items-center justify-center rounded bg-primary/5"
+                >
+                  <div class="size-4 rounded bg-primary/15"></div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="h-1.5 w-full rounded-full bg-foreground/10"></div>
+                  <div class="h-1.5 w-2/3 rounded-full bg-foreground/8"></div>
+                  <div class="h-1.5 w-10 rounded-full bg-primary/20"></div>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div
+                  class="flex aspect-square items-center justify-center rounded bg-chart-2/10"
+                >
+                  <div class="size-4 rounded bg-chart-2/20"></div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="h-1.5 w-full rounded-full bg-foreground/10"></div>
+                  <div class="h-1.5 w-2/3 rounded-full bg-foreground/8"></div>
+                  <div class="h-1.5 w-10 rounded-full bg-primary/20"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="px-3 py-3">
+            <h3 class="text-[15px] font-semibold text-foreground">
+              {t.templates.visual.name}
+            </h3>
+            <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {t.templates.visual.description}
+            </p>
+          </div>
+        </div>
+
+        {/* Formal Letterhead */}
+        <div
+          class="group relative rounded-xl border border-border/80 bg-white p-1.5 transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
+        >
+          <div class="rounded-lg bg-muted/40 p-5">
+            <div
+              class="aspect-[3/4] rounded-md border border-border/60 bg-white p-4 shadow-sm"
+            >
+              {/* Letterhead style */}
+              <div class="mb-3 border-b-2 border-primary/30 pb-2">
+                <div class="mb-1 h-2.5 w-20 rounded-full bg-foreground/15">
+                </div>
+                <div class="h-1 w-28 rounded-full bg-muted-foreground/15"></div>
+              </div>
+              <div class="mb-3 flex justify-between">
+                <div class="space-y-1">
+                  <div class="h-1 w-14 rounded-full bg-foreground/10"></div>
+                  <div class="h-1 w-18 rounded-full bg-foreground/8"></div>
+                </div>
+                <div class="space-y-1 text-right">
+                  <div class="ml-auto h-1 w-14 rounded-full bg-foreground/10">
+                  </div>
+                  <div class="ml-auto h-1 w-18 rounded-full bg-foreground/8">
+                  </div>
+                </div>
+              </div>
+              <div class="mb-3 space-y-1.5">
+                <div class="flex justify-between">
+                  <div class="h-1.5 w-20 rounded-full bg-foreground/10"></div>
+                  <div class="h-1.5 w-10 rounded-full bg-foreground/10"></div>
+                </div>
+                <div class="flex justify-between">
+                  <div class="h-1.5 w-24 rounded-full bg-foreground/10"></div>
+                  <div class="h-1.5 w-10 rounded-full bg-foreground/10"></div>
+                </div>
+              </div>
+              <div class="mt-auto border-t border-primary/20 pt-2">
+                <div
+                  class="mx-auto h-1 w-16 rounded-full bg-muted-foreground/10"
+                >
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="px-3 py-3">
+            <h3 class="text-[15px] font-semibold text-foreground">
+              {t.templates.formal.name}
+            </h3>
+            <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {t.templates.formal.description}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ── Features ── */}
+  <section
+    id="features"
+    class="border-t border-border/50 bg-muted/20 py-20 md:py-28"
+  >
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="mx-auto mb-14 max-w-2xl text-center">
+        <Badge variant="muted" className="mb-4">
+          {t.features.badge}
+        </Badge>
+        <h2
+          class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+        >
+          {t.features.title}
+        </h2>
+        <p class="mt-4 text-[17px] leading-relaxed text-muted-foreground">
+          {t.features.subtitle}
+        </p>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Taxes */}
+        <div
+          class="rounded-xl border border-border/60 bg-white p-6 transition-all hover:border-border hover:shadow-sm"
+        >
+          <div
+            class="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-primary"
+            >
+              <line x1="19" y1="5" x2="5" y2="19"></line>
+              <circle cx="6.5" cy="6.5" r="2.5"></circle>
+              <circle cx="17.5" cy="17.5" r="2.5"></circle>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-foreground">
+            {t.features.taxes.title}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.features.taxes.description}
+          </p>
+        </div>
+
+        {/* PDF */}
+        <div
+          class="rounded-xl border border-border/60 bg-white p-6 transition-all hover:border-border hover:shadow-sm"
+        >
+          <div
+            class="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-primary"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"
+              ></path>
+              <path d="M14 2v6h6"></path>
+              <path d="M12 18v-6"></path>
+              <path d="m9 15 3 3 3-3"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-foreground">{t.features.pdf.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.features.pdf.description}
+          </p>
+        </div>
+
+        {/* i18n */}
+        <div
+          class="rounded-xl border border-border/60 bg-white p-6 transition-all hover:border-border hover:shadow-sm"
+        >
+          <div
+            class="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-primary"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path
+                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+              ></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-foreground">{t.features.i18n.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.features.i18n.description}
+          </p>
+        </div>
+
+        {/* AI */}
+        <div
+          class="rounded-xl border border-border/60 bg-white p-6 transition-all hover:border-border hover:shadow-sm"
+        >
+          <div
+            class="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-primary"
+            >
+              <path
+                d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4z"
+              ></path>
+              <circle cx="12" cy="14" r="2"></circle>
+              <path d="M12 16v2"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-foreground">{t.features.ai.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.features.ai.description}
+          </p>
+        </div>
+
+        {/* MCP */}
+        <div
+          class="rounded-xl border border-border/60 bg-white p-6 transition-all hover:border-border hover:shadow-sm"
+        >
+          <div
+            class="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-primary"
+            >
+              <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+              <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+              <path d="M15 2v2"></path>
+              <path d="M15 20v2"></path>
+              <path d="M2 15h2"></path>
+              <path d="M2 9h2"></path>
+              <path d="M20 15h2"></path>
+              <path d="M20 9h2"></path>
+              <path d="M9 2v2"></path>
+              <path d="M9 20v2"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-foreground">{t.features.mcp.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.features.mcp.description}
+          </p>
+        </div>
+
+        {/* Currencies */}
+        <div
+          class="rounded-xl border border-border/60 bg-white p-6 transition-all hover:border-border hover:shadow-sm"
+        >
+          <div
+            class="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-primary"
+            >
+              <circle cx="12" cy="12" r="8"></circle>
+              <line x1="3" y1="3" x2="6" y2="6"></line>
+              <line x1="21" y1="3" x2="18" y2="6"></line>
+              <line x1="3" y1="21" x2="6" y2="18"></line>
+              <line x1="21" y1="21" x2="18" y2="18"></line>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-foreground">
+            {t.features.currencies.title}
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.features.currencies.description}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ── How It Works ── */}
+  <section class="py-20 md:py-28">
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="mx-auto mb-14 max-w-2xl text-center">
+        <Badge variant="muted" className="mb-4">
+          {t.howItWorks.badge}
+        </Badge>
+        <h2
+          class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+        >
+          {t.howItWorks.title}
+        </h2>
+      </div>
+
+      <div class="grid gap-8 md:grid-cols-3">
+        {
+          [
+            {
+              num: "1",
+              ...t.howItWorks.step1,
+              icon: "M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7",
+            },
+            {
+              num: "2",
+              ...t.howItWorks.step2,
+              icon: "M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z",
+            },
+            {
+              num: "3",
+              ...t.howItWorks.step3,
+              icon: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13",
+            },
+          ].map((step) => (
+            <div class="relative text-center">
+              <div class="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-primary/10">
+                <span class="text-xl font-bold text-primary">{step.num}</span>
+              </div>
+              <h3 class="text-lg font-semibold text-foreground">
+                {step.title}
+              </h3>
+              <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                {step.description}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── Pricing Comparison ── */}
+  <section
+    id="pricing"
+    class="border-t border-border/50 bg-muted/20 py-20 md:py-28"
+  >
+    <div class="mx-auto max-w-6xl px-6">
+      <div class="mx-auto mb-14 max-w-2xl text-center">
+        <Badge variant="muted" className="mb-4">
+          {t.comparison.badge}
+        </Badge>
+        <h2
+          class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+        >
+          {t.comparison.title}
+        </h2>
+        <p class="mt-4 text-[17px] leading-relaxed text-muted-foreground">
+          {t.comparison.subtitle}
+        </p>
+      </div>
+
+      <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+        {/* Free */}
+        <div
+          class="relative rounded-xl border-2 border-primary/30 bg-white p-7"
+        >
+          <div class="absolute -top-3 left-6">
+            <Badge className="bg-primary text-primary-foreground shadow-sm">
+              Most Popular
+            </Badge>
+          </div>
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-foreground">
+              {t.comparison.free.name}
+            </h3>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="text-3xl font-bold text-foreground"
+                >{t.comparison.free.price}</span
+              >
+            </div>
+            <p class="mt-1 text-sm text-muted-foreground">
+              {t.comparison.free.priceNote}
+            </p>
+          </div>
+          <ul class="mb-8 space-y-3">
+            {
+              t.comparison.free.features.map((feature) => (
+                <li class="flex items-start gap-2.5 text-sm text-foreground">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="mt-0.5 shrink-0 text-primary"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  {feature}
+                </li>
+              ))
+            }
+          </ul>
+          <a
+            href="/quote/new"
+            class={buttonVariants({ size: "lg", className: "w-full h-10" })}
+          >
+            {t.comparison.free.cta}
+            <svg
+              data-icon="inline-end"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+
+        {/* Pro */}
+        <div class="rounded-xl border border-border/80 bg-white p-7">
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-foreground">
+              {t.comparison.pro.name}
+            </h3>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="text-3xl font-bold text-foreground"
+                >{t.comparison.pro.price}</span
+              >
+            </div>
+            <p class="mt-1 text-sm text-muted-foreground">
+              {t.comparison.pro.priceNote}
+            </p>
+          </div>
+          <ul class="mb-8 space-y-3">
+            {
+              t.comparison.pro.features.map((feature) => (
+                <li class="flex items-start gap-2.5 text-sm text-foreground">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="mt-0.5 shrink-0 text-primary"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  {feature}
+                </li>
+              ))
+            }
+          </ul>
+          <a
+            href="/quote/new"
+            class={buttonVariants({
+              variant: "outline",
+              size: "lg",
+              className: "w-full h-10",
+            })}
+          >
+            {t.comparison.pro.cta}
+            <svg
+              data-icon="inline-end"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+              ></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* ── Final CTA ── */}
+  <section class="py-20 md:py-28">
+    <div class="mx-auto max-w-3xl px-6 text-center">
+      <h2 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        {t.cta.title}
+      </h2>
+      <p class="mt-4 text-lg text-muted-foreground">
+        {t.cta.subtitle}
+      </p>
+      <div class="mt-8">
+        <a
+          href="/quote/new"
+          class={buttonVariants({
+            size: "lg",
+            className: "h-12 px-8 text-base gap-2",
+          })}
+        >
+          {t.cta.button}
+          <svg
+            data-icon="inline-end"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <Footer />
+</Layout>
